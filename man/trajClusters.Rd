@@ -12,7 +12,8 @@ trajClusters(
   fuzzy = FALSE,
   nclusters = NULL,
   subset.n = NULL,
-  nstart = 50
+  nstart = 50,
+  p = NULL
 )
 
 \method{print}{trajClusters}(x, ...)
@@ -34,6 +35,8 @@ measures to use in the clustering. Defaults to \code{NULL}, which uses all the m
 
 \item{nstart}{The number of random starts. Defaults to \code{50}.}
 
+\item{p}{The number of nearest neighbors to consider for each trajectories.}
+
 \item{x}{object of class \code{trajClusters}.}
 
 \item{...}{further arguments passed to or from other methods.}
@@ -47,7 +50,7 @@ An object of class \code{trajClusters}; a list containing the result of the clus
 Classifies the trajectories by applying a nonparametric clustering algorithm to the measures computed by \code{trajMeasures()}.
 }
 \details{
-The spectral clustering algorithm presented in Meila (2005) is implemented in which the similarity matrix \eqn{S} is built from a binary K nearest neighbors similarity function (\eqn{S=(W+W^T)/2}, where \eqn{W_{ij}=1} if data point \eqn{j} is among the nearest points to data point \eqn{i} and \eqn{W_{ij}=0} otherwise).
+The spectral clustering algorithm presented in Meila (2005) is implemented in which the similarity matrix \eqn{S} is built from a binary \code{p} nearest neighbors similarity function (\eqn{S=(W+W^T)/2}, where \eqn{W_{ij}=1} if data point \eqn{j} is among the nearest points to data point \eqn{i} and \eqn{W_{ij}=0} otherwise).
 
 When \code{nclusters = NULL}, the function evaluates candidate clusterings with number of clusters \eqn{k} ranging from 2 to 8 using three internal validity indices: C-index, Calinski-Harabasz and Wemmert-Gançarski. These indices are normalized so that the highest value is 1 and the lowest is 0, and so that a high value is synonymous with high validity. The optimal number of clusters is determined according to a ranked voting system in which each index contributes a fractional vote according to its ranking of the candidate solutions. Specifically, each index casts a vote worth 1 in favor of \eqn{k} if it takes its greatest value when the number of groups is \eqn{k}, worth 5/6 if it takes its second greatest value when the number of groups is \eqn{k}, and so on down to a vote worth 0 if the index takes its smallest value when the number of groups is \eqn{k}. The favorability of \eqn{k} is the sum of the 3 votes.
 }

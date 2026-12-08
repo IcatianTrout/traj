@@ -98,15 +98,15 @@ a 0.3\% probability threshold. Extreme values beyond the threshold are then capp
 to the 0.3\% probability threshold (see vignette for more details).
 }
 \examples{
+\dontrun{
+data("trajdata")
+trajdata.noGrp <- trajdata[, -which(colnames(trajdata) == "Group")] #remove the Group column
 
-data(trajdata)
-dat <- trajdata[, -2] #remove the Group column
-
-m1 <- trajMeasures(dat, ID = TRUE, measures = 11, midpoint = NULL)
-m2 <- trajMeasures(dat, ID = TRUE, measures = 11, midpoint = 3)
+m1 = trajMeasures(trajdata.noGrp, ID = TRUE, measures = 11, midpoint = NULL)
+m2 = trajMeasures(trajdata.noGrp, ID = TRUE, measures = 11, midpoint = 3)
 
 identical(m1$measures, m2$measures)
-
+}
 
 }
 \references{

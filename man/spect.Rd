@@ -4,7 +4,7 @@
 \alias{spect}
 \title{Implements spectral clustering}
 \usage{
-spect(x, k, nstart, fuzzy)
+spect(x, k, nstart, fuzzy, p)
 }
 \arguments{
 \item{x}{trajectories to be clustered}
@@ -14,6 +14,10 @@ spect(x, k, nstart, fuzzy)
 \item{nstart}{how many random starts to use in the underlying k-means algorithm}
 
 \item{fuzzy}{logical; TRUE if fuzzy k-means is to be used instead of ordinary k-means, so as to yield a fuzzy partition.}
+
+\item{p}{The number of nearest neighbors to consider for each trajectories.
+
+#'@details If the number of trajectories to be clustered is no greater than 1000, diagonalisation of the normalized Laplacian matrix is done with \code{eigen} function. Otherwise, it is done using \code{RSpectra::eigs_sym} with Krylov subspace of dimension 30 and the first \eqn{k + 5} eigenvectors are approximated.}
 }
 \description{
 Create a sparse similarity matrix and applies to it the spectral clustering algorithm described in Meila (2005)

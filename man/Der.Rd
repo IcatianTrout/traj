@@ -2,25 +2,15 @@
 % Please edit documentation in R/Der.R
 \name{Der}
 \alias{Der}
-
-\title{Function that approximates the first and second derivative of a function.}
-
+\title{Function that approximates the derivative of a function as a weighted average of the left and right derivatives}
 \usage{
-Der(x, y, which = c(1, 2))
+Der(x, y)
 }
 \arguments{
 \item{x}{vector of strictly increasing real numbers}
 
 \item{y}{vector of real numbers corresponding to f(x)}
-
-\item{which}{vector containing 1 to signal that the first derivative is required and 2 to signal that the second derivative is required}
-}
-\value{
-If the \code{which} argument contains both 1 and 2, then the function returns a matrix whose first row is the first derivative and the second row is the second derivative. If the \code{which} argument contains only 1 or only 2, the function returns a vector containing the approximate values of the first and second derivative respectively.
 }
 \description{
-Function that approximates the first and second derivative of a function.
-}
-\details{
-At the interior points, the standard three-point finite-difference formula for unequally spaced observations is used. At the boundary, the first derivative is approximated directly from one-sided derivatives. Likewise, the second derivative at the boundary points is approximated from the one-sided derivatives of the first derivative.
+Function that approximates the derivative of a function as a weighted average of the left and right derivatives
 }
