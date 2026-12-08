@@ -163,7 +163,7 @@ trajClusters <-
     }
     
     if(is.null(p)){
-      p <- recommender.fct(n = nrow(x), k = nclusters)
+      p <- recommender.fct(n = nrow(dat), k = nclusters)
     }
     
     # Perform spectral clustering

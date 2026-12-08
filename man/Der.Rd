@@ -2,7 +2,7 @@
 % Please edit documentation in R/Der.R
 \name{Der}
 \alias{Der}
-\title{Function that approximates the derivative of a function as a weighted average of the left and right derivatives}
+\title{Function that approximates the derivative of a function}
 \usage{
 Der(x, y)
 }
@@ -12,5 +12,8 @@ Der(x, y)
 \item{y}{vector of real numbers corresponding to f(x)}
 }
 \description{
-Function that approximates the derivative of a function as a weighted average of the left and right derivatives
+Function that approximates the derivative of a function
+}
+\details{
+At the boundary points of \code{x}, the derivative is approximated as differential quotient whereas in the interior points, the standard three-point finite-difference formula for unequally spaced observations is used.
 }
