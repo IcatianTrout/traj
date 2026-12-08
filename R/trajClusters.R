@@ -10,11 +10,12 @@
 #'@param nclusters The desired number of clusters. If \code{NULL}, clustering is carried out for every number of clusters between 2 and (up to) 8 and the "best" number of clusters is used, as judged by the combination of three internal cluster validity indices. See section 'Value' for more details. Defaults to \code{NULL}.
 #'@param subset.n A positive numerical integer smaller than the number of trajectories. If \code{nclusters} is \code{NULL}, \code{subset} is the number of trajectories, randomly sampled from the complete data set, that will be used to determine the optimal number of clusters in the interest of speeding up the process.
 #'@param nstart The number of random starts. Defaults to \code{50}.
+#'@param p The number of nearest neighbors to consider for each trajectories.
 #'@param x object of class \code{trajClusters}.
 #'@param object object of class \code{trajClusters}.
 #'@param ... further arguments passed to or from other methods.
 #'
-#'@details The spectral clustering algorithm presented in Meila (2005) is implemented in which the similarity matrix \eqn{S} is built from a binary K nearest neighbors similarity function (\eqn{S=(W+W^T)/2}, where \eqn{W_{ij}=1} if data point \eqn{j} is among the nearest points to data point \eqn{i} and \eqn{W_{ij}=0} otherwise). 
+#'@details The spectral clustering algorithm presented in Meila (2005) is implemented in which the similarity matrix \eqn{S} is built from a binary \code{p} nearest neighbors similarity function (\eqn{S=(W+W^T)/2}, where \eqn{W_{ij}=1} if data point \eqn{j} is among the nearest points to data point \eqn{i} and \eqn{W_{ij}=0} otherwise). 
 #'
 #'When \code{nclusters = NULL}, the function evaluates candidate clusterings with number of clusters \eqn{k} ranging from 2 to 8 using three internal validity indices: C-index, Calinski-Harabasz and Wemmert-Gançarski. These indices are normalized so that the highest value is 1 and the lowest is 0, and so that a high value is synonymous with high validity. The optimal number of clusters is determined according to a ranked voting system in which each index contributes a fractional vote according to its ranking of the candidate solutions. Specifically, each index casts a vote worth 1 in favor of \eqn{k} if it takes its greatest value when the number of groups is \eqn{k}, worth 5/6 if it takes its second greatest value when the number of groups is \eqn{k}, and so on down to a vote worth 0 if the index takes its smallest value when the number of groups is \eqn{k}. The favorability of \eqn{k} is the sum of the 3 votes. 
 #'
@@ -53,9 +54,9 @@ trajClusters <-
             fuzzy = FALSE,
             nclusters = NULL,
             subset.n = NULL,
-            nstart = 50
+            nstart = 50, 
+            p = NULL
   ) {
-    
     # Perform checks on the arguments
     if ((!is.null(select)) & ((!is.numeric(select)) | (!is.vector(select)))) {
       stop("Argument 'select' must be either NULL or a numerical vector.")
@@ -127,8 +128,8 @@ trajClusters <-
       rownames(ICV) <- crit.list
       colnames(ICV) <- paste("k=", 2:k.max, sep = "")
       
-      for(p in 2:k.max){
-        ICV[, p - 1] <-  unlist(clusterCrit::intCriteria(as.matrix(dat0), part = spect(x = dat0, k = p, fuzzy = FALSE, nstart = nstart)$cluster, crit = crit.list))
+      for(q in 2:k.max){
+        ICV[, q - 1] <-  unlist(clusterCrit::intCriteria(as.matrix(dat0), part = spect(x = dat0, k = q, fuzzy = FALSE, nstart = nstart, p = recommender.fct(nrow(dat0),q))$cluster, crit = crit.list))
       }
       
       ICV.raw <- ICV
@@ -161,12 +162,17 @@ trajClusters <-
       nclusters <- order(bins, decreasing = TRUE)[1] + 1
     }
     
+    if(is.null(p)){
+      p <- recommender.fct(n = nrow(x), k = nclusters)
+    }
+    
     # Perform spectral clustering
     c <- spect(
       x = dat,
       k = nclusters,
       nstart = nstart,
-      fuzzy = fuzzy
+      fuzzy = fuzzy, 
+      p = p
     )
     
     partition <- c$cluster

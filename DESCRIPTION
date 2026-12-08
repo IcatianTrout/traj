@@ -28,6 +28,6 @@ Imports:
     Matrix,
     highcharter
 Depends: 
-    R (>= 3.5.0)
+    R (>= 4.1.0)
 LazyData: true
 Config/roxygen2/version: 8.1.0

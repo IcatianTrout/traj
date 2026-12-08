@@ -6,16 +6,27 @@
 #'@param k number of clusters
 #'@param nstart how many random starts to use in the underlying k-means algorithm
 #'@param fuzzy logical; TRUE if fuzzy k-means is to be used instead of ordinary k-means, so as to yield a fuzzy partition.
-spect <- function(x, k, nstart, fuzzy){ 
+#'@param p The number of nearest neighbors to consider for each trajectories.
+#'
+#'#'@details If the number of trajectories to be clustered is no greater than 1000, diagonalisation of the normalized Laplacian matrix is done with \code{eigen} function. Otherwise, it is done using \code{RSpectra::eigs_sym} with Krylov subspace of dimension 30 and the first \eqn{k + 5} eigenvectors are approximated.
+#'
+spect <- function(x, k, nstart, fuzzy, p){ 
   n <- nrow(x)
-  K <- max(4, min(8, floor(n / (2 * k)))) ## The number of nearest neighbors to consider is a number between 4 and 8 depending on the sample size n and the number of clusters k 
-  S <- Matrix::Matrix(knn_adjacency(X = as.matrix(stats::dist(x)), K = K), sparse = TRUE) ## The similarity matrix
+  S <- Matrix::Matrix(knn_adjacency(X = as.matrix(stats::dist(x)), p = p), sparse = TRUE) ## The similarity matrix
   Dsq.inv <- Matrix::Diagonal(x = 1/sqrt(Matrix::rowSums(S)))
   L <- Dsq.inv %*% S %*% Dsq.inv 
   
-  eigen_result <- RSpectra::eigs_sym(L, k + 5, which = "LA") ## Requesting 5 more eigenvalues than the k that are needed improves estimation  
-  eigenvalues <- eigen_result$values[seq_len(k)]
-  eigenvectors <- eigen_result$vectors[, seq_len(k)]
+  if(n<=1000){
+    eigen_result <- eigen(L, symmetric = TRUE) 
+    eigenvalues <- eigen_result$values[seq_len(k)]
+    eigenvectors <- eigen_result$vectors[, seq_len(k)]
+  }
+  
+  if(n>1000){
+    eigen_result <- RSpectra::eigs_sym(L, k + 5, which = "LA", ncv = 30) ## Requesting 5 more eigenvalues than the k that are needed improves estimation
+    eigenvalues <- eigen_result$values[seq_len(k)]
+    eigenvectors <- eigen_result$vectors[, seq_len(k)]
+  }
   
   # If the first eigenvector is a multiple of (1, 1, ...,1), remove it
   if(length(unique(eigenvectors[, 1])) == 1){
@@ -47,7 +58,7 @@ spect <- function(x, k, nstart, fuzzy){
     center.matrix <- as.matrix(X[sample(seq_len(n), size = 1), , drop = F])
     
     # Pick the rest of the centers among the rows of X to be as mutually orthogonal as possible
-    for(p in 2:k){
+    for(q in 2:k){
       dot.prod <- center.matrix %*% t(X)
       cos.matrix <- cos(dot.prod)
       w <- which(apply(cos.matrix, 2, min) == max(apply(cos.matrix, 2, min))) ## The rows of X with the largest minimum cos dot product with the centers 
