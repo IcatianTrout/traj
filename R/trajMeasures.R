@@ -222,7 +222,7 @@ trajMeasures <-
       if (length(rmv) > 0) {
         data2 <- data2[-rmv, ]
         
-          IDvector <- IDvector[-rmv]
+        IDvector <- IDvector[-rmv]
         
       }
       data <- data2
@@ -415,15 +415,15 @@ trajMeasures <-
       for (i in seq_len(nrow(data))) {
         y <- data[i, complete.cases(data[i, ])]
         x <- time[i, complete.cases(time[i, ])]
-
+        
         if(m5[i] == 0){
           output$m8[i] <- 1
         } else {
           output$m8[i] <- FctMean(x=x, y=(m6[i] * x + m7[i] - m4[i])^2) / (m5[i]^2)
-          }
+        }
       }
     }
-
+    
     # rate of intersection with the best affine approximation
     if (9 %in% measures) { 
       intersection.count <- c()
@@ -533,14 +533,14 @@ trajMeasures <-
     
     
     ### Measures on f'(t) ###
-
-    # If a measure involving the speed was requested, compute the derivative:
-    if (sum(measures %in% 14:17) > 0) {
+    
+    # If a measure involving the speed or the acceleration was requested, compute the derivative:
+    if (sum(measures %in% 14:20) > 0) {
       speed.data <- data
       for (i in seq_len(nrow(data))) {
         y <- data[i, complete.cases(data[i, ])]
         x <- time[i, complete.cases(time[i, ])]
-        speed.data[i, complete.cases(speed.data[i, ])] <- Der(x, y, which = 1)
+        speed.data[i, complete.cases(speed.data[i, ])] <- Der(x, y)
       }
     }
     
@@ -581,16 +581,17 @@ trajMeasures <-
     
     ### Measures on f''(t) ###
     
-    # If a measure involving the acceleration was requested, compute it: 
+    # If a measure involving the acceleration was requested, compute the derivative of the derivative:
+    
     if (sum(measures %in% 18:20) > 0) {
-      accel.data <- data
-      for (i in seq_len(nrow(data))) {
-        y <- data[i, complete.cases(data[i, ])]
+      accel.data <- speed.data
+      for (i in seq_len(nrow(accel.data))) {
+        y <- speed.data[i, complete.cases(speed.data[i, ])]
         x <- time[i, complete.cases(time[i, ])]
-        accel.data[i, complete.cases(accel.data[i, ])] <- Der(x, y, which = 2)
+        accel.data[i, complete.cases(accel.data[i, ])] <- Der(x, y)
       }
     }
-
+    
     # max f''
     if (18 %in% measures) {
       for (i in seq_len(nrow(accel.data))) {
@@ -617,11 +618,11 @@ trajMeasures <-
     }
     
     
-
+    
     ##############################################################
     ##   Cap the outliers, provided that cap.outliers == TRUE   ##
     ##############################################################
- 
+    
     outliers <- NULL
     
     if (cap.outliers == TRUE){
@@ -697,7 +698,7 @@ trajMeasures <-
     }
     
     ID <- IDvector
-
+    
     trajMeasures <- structure(list(
       measures = output,
       outliers = outliers,
@@ -706,7 +707,7 @@ trajMeasures <-
       time = cbind(ID, time),
       cap.outliers = cap.outliers,
       measures.arg = measures.arg),
-    class = "trajMeasures")
+      class = "trajMeasures")
     
     return(trajMeasures)
   }
