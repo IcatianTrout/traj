@@ -21,6 +21,7 @@ Der <- function(x, y) {
   DL <- rep(NA, m)
   D <- c()
   
+  ## Compute derivative at the boundary points from the differential quotient
   D[1] <- (y[2] - y[1]) / (x[2] - x[1])
   D[m] <- (y[m - 1] - y[m]) / (x[m - 1] - x[m])
   

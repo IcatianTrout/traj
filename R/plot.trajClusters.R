@@ -408,6 +408,8 @@ trajScatter <- function(x, ask = TRUE, which.scatter = NULL, N = NULL, ...) {
         w <- m
       }
 
+      par(mfrow = good.grid)
+      
       for (n in seq_len(nb.measures)[-w]) {
         # Define the title of the n-th plot displyed on the m-th page
         if(colnames(selection.x0[m]) == "m1"){ main1 <- paste(colnames(selection.x0[m])," : max", sep = "")}
@@ -485,6 +487,11 @@ trajScatter <- function(x, ask = TRUE, which.scatter = NULL, N = NULL, ...) {
                col = color.pal[seq_len(x$nclusters)],
                lty = rep(0, x$nclusters),
                pch = seq_len(x$nclusters) - 1)
+      }
+      
+      # Ask before moving to the next page
+      if (ask && m != tail(v, 1)) {
+        readline("Press [Enter] to display the next page...")
       }
     }
 }
