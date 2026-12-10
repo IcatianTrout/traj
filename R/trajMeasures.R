@@ -116,10 +116,13 @@ trajMeasures <-
     data <- Data
     data <- data.frame(data)
     names(data) <- NULL
+    if(dim(data)[2] == 1){data <- t(data)}
     
     time <- Time
     time <- data.frame(time)
     names(time) <- NULL
+    if(dim(time)[2] == 1){time <- t(time)}
+    
     
     if (ID == TRUE) {
       IDvector <- data[, 1]
@@ -534,13 +537,33 @@ trajMeasures <-
     
     ### Measures on f'(t) ###
     
-    # If a measure involving the speed or the acceleration was requested, compute the derivative:
-    if (sum(measures %in% 14:20) > 0) {
+    w <- c()
+    if (sum(measures %in% 14:17) > 0){ w <- c(w, 1)}
+    if (sum(measures %in% 18:20) > 0){ w <- c(w, 2)}
+    if(identical(w, c(1))){
       speed.data <- data
       for (i in seq_len(nrow(data))) {
         y <- data[i, complete.cases(data[i, ])]
         x <- time[i, complete.cases(time[i, ])]
-        speed.data[i, complete.cases(speed.data[i, ])] <- Der(x, y)
+        speed.data[i, complete.cases(data[i, ])] <- Der(x, y, which = w)
+      }
+    }
+    if(identical(w, c(2))){
+      accel.data <- data
+      for (i in seq_len(nrow(data))) {
+        y <- data[i, complete.cases(data[i, ])]
+        x <- time[i, complete.cases(time[i, ])]
+        accel.data[i, complete.cases(data[i, ])] <- Der(x, y, which = w)
+      }
+    }
+    if(identical(w, c(1, 2))){
+      accel.data <- speed.data <- data
+      for (i in seq_len(nrow(data))) {
+        y <- data[i, complete.cases(data[i, ])]
+        x <- time[i, complete.cases(time[i, ])]
+        both <- Der(x, y, which = w)
+        speed.data[i, complete.cases(data[i, ])] <- unlist(both[1, ])
+        accel.data[i, complete.cases(data[i, ])] <- unlist(both[2, ])
       }
     }
     
@@ -580,17 +603,6 @@ trajMeasures <-
     }
     
     ### Measures on f''(t) ###
-    
-    # If a measure involving the acceleration was requested, compute the derivative of the derivative:
-    
-    if (sum(measures %in% 18:20) > 0) {
-      accel.data <- speed.data
-      for (i in seq_len(nrow(accel.data))) {
-        y <- speed.data[i, complete.cases(speed.data[i, ])]
-        x <- time[i, complete.cases(time[i, ])]
-        accel.data[i, complete.cases(accel.data[i, ])] <- Der(x, y)
-      }
-    }
     
     # max f''
     if (18 %in% measures) {
