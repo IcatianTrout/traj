@@ -2,18 +2,20 @@
 % Please edit documentation in R/Der.R
 \name{Der}
 \alias{Der}
-\title{Function that approximates the derivative of a function}
+\title{Function that approximates the first and second derivatives of a function}
 \usage{
-Der(x, y)
+Der(x, y, which = c(1, 2))
 }
 \arguments{
 \item{x}{vector of strictly increasing real numbers}
 
 \item{y}{vector of real numbers corresponding to f(x)}
+
+\item{which}{specify if the first or second derivative is requested}
 }
 \description{
-Function that approximates the derivative of a function
+Function that approximates the first and second derivatives of a function
 }
 \details{
-At the boundary points of \code{x}, the derivative is approximated as differential quotient whereas in the interior points, the standard three-point finite-difference formula for unequally spaced observations is used.
+The standard three-point finite-difference formula for unequally spaced is used to compute the first an second derivative in the interior of the domain \code{x}. At the boundary points of \code{x}, the first derivative is approximated using the differential quotient of \code{y} while the second derivative is approximated as the differential quotient of \code{Der(x,y)}.
 }
